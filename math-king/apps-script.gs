@@ -16,6 +16,8 @@ function sheet_() {
 }
 
 function doPost(e) {
+  const q = JSON.parse(e.postData.contents);
+  if (q.action === 'board') return json_(board_(q.c));
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -34,13 +36,20 @@ function doPost(e) {
   return ContentService.createTextOutput('ok');
 }
 
-function doGet(e) {
-  const comp = (e.parameter.c || '').trim();
+function board_(c) {
+  const comp = String(c || '').trim();
   const data = sheet_().getDataRange().getValues();
   data.shift();
-  const rows = data
+  return data
     .filter(r => r[0] && (!comp || String(r[1]) === comp))
     .map(r => ({ comp:r[1], name:r[2], cls:r[3], score:r[4], correct:r[5], answered:r[6], acc:r[7], best:r[8],
                  stage:r[9], rank:r[10], leaves:r[11], status:r[12], ts: r[13] ? new Date(r[13]).getTime() : 0 }));
-  return ContentService.createTextOutput(JSON.stringify(rows)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  return json_(board_(e.parameter.c));
 }

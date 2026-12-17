@@ -104,7 +104,7 @@ async function load(){
   const api = $('api').value.trim();
   if (!api) { $('table').innerHTML = '<p class="empty">Add your Apps Script URL in Setup to see the live leaderboard.</p>'; $('podium').innerHTML=''; return; }
   try {
-    const r = await fetch(api + '?c=' + encodeURIComponent($('comp').value.trim()));
+    const r = await fetch(api, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'board', c:$('comp').value.trim()})});
     rows = await r.json();
     $('info').textContent = 'Updated ' + new Date().toLocaleTimeString() + ' · auto every 10 s';
     render();
