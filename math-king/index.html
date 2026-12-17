@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math King – Division Competition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#2b1055; --bg2:#4b1d8f; --gold:#ffc83d; --gold2:#ff9f1c; --cream:#fff8e7;
+  --ink:#2a1a4a; --green:#22c55e; --red:#ef4444; --blue:#3b82f6; --card:#ffffff;
+  --display:'Lilita One','Arial Black',sans-serif; --body:'Nunito',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}html{background:#2b1055}
+body{font-family:var(--body);color:var(--ink);background:radial-gradient(circle at 50% -10%,#7a3fd0 0%,var(--bg2) 35%,var(--bg1) 100%) fixed;min-height:100vh;overflow-x:hidden}
+.stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 30%,#fff8,transparent),radial-gradient(2px 2px at 70% 20%,#fff6,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff7,transparent),radial-gradient(2px 2px at 85% 60%,#fff5,transparent),radial-gradient(1.5px 1.5px at 10% 85%,#fff6,transparent),radial-gradient(1.5px 1.5px at 55% 45%,#fff5,transparent)}
+.wrap{position:relative;max-width:920px;margin:0 auto;padding:16px}
+.screen{display:none}.screen.on{display:block;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.5px}
+.btn{font-family:var(--display);font-size:22px;border:0;border-radius:16px;padding:14px 28px;cursor:pointer;color:var(--ink);background:linear-gradient(180deg,var(--gold),var(--gold2));box-shadow:0 6px 0 #b86b00,0 10px 20px #0005;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b86b00}
+.btn.ghost{background:#ffffff22;color:#fff;box-shadow:0 4px 0 #0004;font-size:16px;padding:10px 18px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* start */
+.hero{text-align:center;color:#fff;padding:18px 0 8px}
+.crown{font-size:84px;filter:drop-shadow(0 8px 12px #0006);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+.hero h1{font-size:64px;color:var(--gold);text-shadow:0 5px 0 #8a4b00,0 10px 24px #0007;line-height:1}
+.hero p{font-size:20px;opacity:.95;margin-top:6px}
+.panel{background:var(--cream);border-radius:24px;padding:22px;box-shadow:0 14px 40px #0006;border:4px solid var(--gold)}
+.form{display:grid;gap:14px;max-width:520px;margin:18px auto 0}
+.form label{font-weight:900;font-size:17px}
+.form input[type=text]{width:100%;font:800 22px var(--body);padding:12px 14px;border-radius:12px;border:3px solid #d9c9a3;background:#fff}
+.form input:focus{outline:none;border-color:var(--bg2)}
+.classes{display:flex;gap:12px}
+.classes button{flex:1;font:400 26px var(--display);padding:12px;border-radius:14px;border:3px solid #d9c9a3;background:#fff;cursor:pointer;color:var(--ink)}
+.classes button.sel{background:var(--bg2);color:#fff;border-color:var(--bg2)}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.rule{background:#fff;border-radius:14px;padding:10px;text-align:center;border:2px solid #eadbb6}
+.rule .i{font-size:30px}.rule b{display:block;font-family:var(--display);font-weight:400;font-size:16px}.rule small{font-size:13px;font-weight:800;color:#6b5a8a}
+.note{text-align:center;font-weight:800;color:#6b5a8a;margin-top:12px;font-size:15px}
+.err{color:var(--red);font-weight:900;text-align:center;min-height:22px}
+
+/* game top bar */
+.top{display:flex;gap:10px;align-items:center;color:#fff;margin-bottom:12px;flex-wrap:wrap}
+.chip{background:#ffffff1f;border:2px solid #ffffff33;border-radius:14px;padding:6px 12px;font-weight:900;font-size:16px;display:flex;align-items:center;gap:6px}
+.chip.big{font-family:var(--display);font-weight:400;font-size:24px}
+.timer.low{background:#ef444455;border-color:#ef4444;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.spacer{flex:1}
+.path{display:flex;gap:6px;margin-bottom:12px}
+.step{flex:1;border-radius:12px;padding:6px 4px;text-align:center;color:#fff;background:#ffffff14;border:2px solid #ffffff22;font-weight:900;font-size:13px}
+.step .si{font-size:22px;display:block}
+.step.now{background:linear-gradient(180deg,var(--gold),var(--gold2));color:var(--ink);border-color:#fff}
+.step.done{background:#22c55e55;border-color:#22c55e}
+.prog{height:10px;background:#ffffff22;border-radius:10px;overflow:hidden;margin-bottom:12px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;transition:width .4s}
+
+.qcard{background:var(--cream);border-radius:24px;padding:22px 22px 26px;box-shadow:0 14px 40px #0006;border:4px solid var(--gold);position:relative;min-height:380px}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tag{font-family:var(--display);font-size:18px;background:var(--bg2);color:#fff;border-radius:10px;padding:4px 12px}
+.pts{font-family:var(--display);font-size:18px;color:#b86b00}
+.qtext{font-size:22px;font-weight:900;text-align:center;margin:8px 0 4px}
+.qbig{font-family:var(--display);font-size:64px;text-align:center;margin:14px 0;letter-spacing:1px;color:var(--ink)}
+.qbig .box{display:inline-block;min-width:70px;border:4px dashed var(--bg2);border-radius:12px;color:var(--bg2);padding:0 10px}
+.story{font-size:23px;font-weight:800;line-height:1.5;background:#fff;border-radius:16px;padding:16px 18px;border:2px solid #eadbb6;margin:10px 0}
+.story b{color:var(--bg2)}
+/* long division house */
+.ld{display:flex;justify-content:center;align-items:flex-end;margin:20px 0 14px;font-family:var(--display);font-size:62px;color:var(--ink)}
+.ld .dv{padding:6px 12px 0 0}
+.ld .hs{position:relative;padding:6px 14px 0 22px;border-top:6px solid var(--ink)}
+.ld .hs:before{content:"";position:absolute;left:-4px;top:-6px;width:20px;height:calc(100% + 6px);border-left:6px solid var(--ink);border-radius:0 0 0 0;border-top-left-radius:22px 100%}
+.ld .q{position:absolute;top:-64px;left:22px;right:14px;text-align:left;color:var(--bg2);font-size:40px;opacity:.5}
+.ask{text-align:center;font-weight:900;font-size:19px;color:#6b5a8a;margin-bottom:6px}
+.ans{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.ans input{width:190px;font:400 38px var(--display);text-align:center;padding:8px;border-radius:14px;border:4px solid var(--bg2);background:#fff;color:var(--ink)}
+.ans input.sm{width:120px}
+.ans input:focus{outline:none;box-shadow:0 0 0 5px #ffc83d88}
+.ans .R{font-family:var(--display);font-size:38px;color:var(--bg2)}
+.ans .lbl{font-weight:900;font-size:14px;color:#6b5a8a;display:block;text-align:center}
+.paper{text-align:center;font-weight:800;color:#8a7aa8;font-size:14px;margin-top:12px}
+
+/* feedback */
+.fb{display:none;margin-top:16px;border-radius:16px;padding:14px 16px;font-weight:800}
+.fb.ok{display:block;background:#dcfce7;border:3px solid var(--green)}
+.fb.no{display:block;background:#fee2e2;border:3px solid var(--red)}
+.fb h3{font-size:28px}
+.fb.ok h3{color:#15803d}.fb.no h3{color:#b91c1c}
+.sol{margin-top:8px;background:#fff;border-radius:12px;padding:12px;font-size:17px;line-height:1.55}
+.chart{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chart span{background:#f3e8ff;border:2px solid #d8b4fe;border-radius:8px;padding:2px 8px;font-weight:900;font-size:15px}
+.chart span.hit{background:var(--gold);border-color:var(--gold2)}
+.srow{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:4px 0;padding:6px 8px;border-radius:10px;background:#faf5ff}
+.srow .n{font-family:var(--display);color:var(--bg2);font-size:18px}
+.dmsb b[class]{display:inline-block;min-width:22px;text-align:center;border-radius:6px;color:#fff;margin-right:2px;font-size:13px;padding:0 4px}
+.D{background:#3b82f6}.M{background:#f97316}.S{background:#ef4444}.B{background:#22c55e}
+.final{font-family:var(--display);font-size:22px;color:var(--bg2);margin-top:6px}
+.nextrow{text-align:center;margin-top:14px}
+
+/* overlay */
+.ov{position:fixed;inset:0;background:#1a0838cc;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.ov.on{display:flex;animation:pop .3s}
+.ovbox{background:var(--cream);border:5px solid var(--gold);border-radius:26px;padding:26px 30px;text-align:center;max-width:520px;box-shadow:0 20px 60px #000a}
+.ovbox .e{font-size:76px}
+.ovbox h2{font-size:40px;color:var(--bg2)}
+.ovbox p{font-size:19px;font-weight:800;margin:8px 0 16px}
+
+/* end */
+.endcard{text-align:center}
+.endcard .e{font-size:96px;animation:bob 2.4s infinite}
+.endcard h1{font-size:52px;color:var(--bg2)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.stat{background:#fff;border:3px solid #eadbb6;border-radius:16px;padding:10px}
+.stat b{display:block;font-family:var(--display);font-size:34px;font-weight:400;color:var(--bg2)}
+.stat small{font-weight:900;color:#6b5a8a}
+.who{font-size:22px;font-weight:900}
+.sent{font-weight:900;margin-top:8px}
+.ranks{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+.ranks span{border-radius:10px;padding:4px 10px;font-weight:900;font-size:14px;background:#f3e8ff;opacity:.55}
+.ranks span.me{opacity:1;background:var(--gold);box-shadow:0 0 0 3px var(--gold2)}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--gold);color:var(--ink);font-family:var(--display);font-size:22px;padding:8px 18px;border-radius:14px;box-shadow:0 8px 20px #0006;display:none;z-index:60}
+.burst{position:fixed;pointer-events:none;font-size:30px;z-index:70;animation:fly 1.2s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+@media(max-width:640px){.hero h1{font-size:46px}.qbig,.ld{font-size:44px}.rules,.stats{grid-template-columns:repeat(2,1fr)}.step{font-size:0}.step .si{font-size:20px}.story{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="toast" id="toast"></div>
+
+<div class="wrap">
+
+<!-- START -->
+<section class="screen on" id="sStart">
+  <div class="hero">
+    <div class="crown">👑</div>
+    <h1>MATH KING</h1>
+    <p>Grade 4 Division Competition · 30 minutes · Who will wear the crown?</p>
+  </div>
+  <div class="panel">
+    <div class="form">
+      <div><label>Your full name</label><input type="text" id="inName" maxlength="30" autocomplete="off" placeholder="e.g. Omar Ahmed"></div>
+      <div><label>Your class</label>
+        <div class="classes"><button data-c="4A">4A</button><button data-c="4B">4B</button></div></div>
+      <div class="err" id="startErr"></div>
+      <div style="text-align:center"><button class="btn" id="btnStart">⚔️ Enter the Kingdom</button></div>
+    </div>
+    <div class="rules">
+      <div class="rule"><div class="i">🚪</div><b>Gate of Zeros</b><small>Patterns of 10</small></div>
+      <div class="rule"><div class="i">🌉</div><b>Division Bridge</b><small>Long division</small></div>
+      <div class="rule"><div class="i">🗼</div><b>Remainder Tower</b><small>Divide with remainders</small></div>
+      <div class="rule"><div class="i">👑</div><b>Throne Room</b><small>Mixed until time ends</small></div>
+    </div>
+    <p class="note">✏️ Keep paper and a pencil ready. Solve with D-M-S-B, then type your answer.<br>One try per question. Get 3 in a row for streak bonus points 🔥. Stay on this page!</p>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="sGame">
+  <div class="top">
+    <div class="chip big timer" id="timer">⏳ 30:00</div>
+    <div class="chip big" id="score">⭐ 0</div>
+    <div class="chip" id="streak">🔥 0</div>
+    <div class="chip" id="rankChip">🛡️ Squire</div>
+    <div class="spacer"></div>
+    <div class="chip" id="who"></div>
+  </div>
+  <div class="path" id="path"></div>
+  <div class="prog"><i id="progBar"></i></div>
+  <div class="qcard">
+    <div class="qhead"><span class="tag" id="qTag">Question 1</span><span class="pts" id="qPts">+10</span></div>
+    <div id="qBody"></div>
+    <div class="ans" id="ansArea"></div>
+    <div class="nextrow" id="submitRow"><button class="btn" id="btnCheck">✅ Check</button></div>
+    <div class="fb" id="fb"></div>
+    <div class="nextrow" id="nextRow" style="display:none"><button class="btn" id="btnNext">Next ➜</button></div>
+    <p class="paper">Work it out on paper first ✏️</p>
+  </div>
+  <div style="text-align:right;margin-top:12px"><button class="btn ghost" id="btnFinish" style="display:none">🏁 Finish early</button></div>
+</section>
+
+<!-- END -->
+<section class="screen" id="sEnd">
+  <div class="panel endcard">
+    <div class="e" id="endEmoji">👑</div>
+    <h1 id="endTitle">Time's up!</h1>
+    <div class="who" id="endWho"></div>
+    <div class="stats">
+      <div class="stat"><b id="eScore">0</b><small>Points</small></div>
+      <div class="stat"><b id="eCorrect">0</b><small>Correct</small></div>
+      <div class="stat"><b id="eAcc">0%</b><small>Accuracy</small></div>
+      <div class="stat"><b id="eBest">0</b><small>Best streak</small></div>
+    </div>
+    <div class="ranks" id="eRanks"></div>
+    <p class="sent" id="eSent"></p>
+    <p class="note">📸 Keep this screen open and show it to your teacher.</p>
+  </div>
+</section>
+</div>
+
+<div class="ov" id="ov"><div class="ovbox"><div class="e" id="ovE">🎉</div><h2 id="ovT"></h2><p id="ovP"></p><button class="btn" id="ovBtn">Continue</button></div></div>
+
+<script>
+/* ================= CONFIG ================= */
+const params = new URLSearchParams(location.search);
+const API  = params.get('s') || '';                 // Google Apps Script URL (set by teacher link)
+const COMP = params.get('c') || ('Math King ' + new Date().toISOString().slice(0,10));
+const MINUTES = Number(params.get('m')) || 30;
+const KEY = 'mathking_' + COMP;
+
+const STAGES = [
+  {key:'pat',  name:'Gate of Zeros',        sub:'Patterns of 10',      icon:'🚪', n:6},
+  {key:'long', name:'Long Division Bridge', sub:'Long division',       icon:'🌉', n:6},
+  {key:'rem',  name:'Remainder Tower',      sub:'Remainders',          icon:'🗼', n:6},
+  {key:'mix',  name:'Throne Room',          sub:'Mixed – until time ends', icon:'👑', n:Infinity}
+];
+const PTS = {pat:10, long:20, rem:25, word:25};
+const THRONE_BONUS = 10, STREAK_BONUS = 5;
+const RANKS = [
+  {min:0,   name:'Squire', e:'🛡️'},
+  {min:80,  name:'Knight', e:'⚔️'},
+  {min:200, name:'Lord',   e:'🏰'},
+  {min:350, name:'Prince', e:'🤴'},
+  {min:550, name:'MATH KING', e:'👑'}
+];
+const NAMES = ['Omar','Fahad','Sara','Noura','Ali','Layan','Khalid','Reem','Yousef','Joud','Faisal','Lama'];
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+const R = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const fmt = n => Number(n).toLocaleString('en-US');
+const PLACE = {1:'tens',2:'hundreds',3:'thousands'};
+const rankOf = s => RANKS.reduce((r,x)=> s>=x.min ? x : r, RANKS[0]);
+const clean = v => String(v||'').replace(/[,\s]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+
+/* ================= STATE ================= */
+let S = null, timerId = null, cls = '';
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+
+/* ================= QUESTION GENERATORS ================= */
+function longSteps(N, d){
+  const digits = String(N).split('').map(Number);
+  let cur = 0, started = false, q = '', steps = [];
+  for (let i=0;i<digits.length;i++){
+    cur = cur*10 + digits[i];
+    if (!started && cur < d && i < digits.length-1) continue;
+    started = true;
+    const qd = Math.floor(cur/d), m = qd*d, sub = cur - m;
+    steps.push({cur, qd, m, sub, next: i<digits.length-1 ? digits[i+1] : null});
+    q += qd; cur = sub;
+  }
+  return {steps, q:Number(q), r:cur};
+}
+function chartHTML(d, hits){
+  let h = '<div class="chart">';
+  for (let i=1;i<=9;i++) h += `<span class="${hits.includes(i)?'hit':''}">${d} × ${i} = ${d*i}</span>`;
+  return h + '</div>';
+}
+function longSolution(N, d){
+  const {steps, q, r} = longSteps(N, d);
+  let h = `<b>× chart for ${d}:</b>` + chartHTML(d, steps.map(s=>s.qd));
+  steps.forEach((s,i)=>{
+    const nxt = s.next!==null ? ` · <b class="B">B</b> Bring down ${s.next} → <b>${s.sub*10+s.next}</b>` : '';
+    h += `<div class="srow"><span class="n">${i+1}</span><span class="dmsb"><b class="D">D</b> ${s.cur} ÷ ${d} → <b>${s.qd}</b> · <b class="M">M</b> ${s.qd} × ${d} = ${s.m} · <b class="S">S</b> ${s.cur} − ${s.m} = ${s.sub}${nxt}</span></div>`;
+  });
+  h += `<div class="final">${fmt(N)} ÷ ${d} = ${fmt(q)}${r?` R ${r}`:''}</div>`;
+  return h;
+}
+function patternSolution(d, q, k){
+  const f = d*q, D = f*10**k, Q = q*10**k;
+  return `<b>Basic fact:</b> ${f} ÷ ${d} = ${q}<br>${fmt(D)} = ${f} ${PLACE[k]} &nbsp;→&nbsp; ${f} ${PLACE[k]} ÷ ${d} = ${q} ${PLACE[k]}<div class="final">${fmt(D)} ÷ ${d} = ${fmt(Q)}</div>`;
+}
+
+function genPattern(kind){
+  let d, q, k, f;
+  do { d = R(2,9); q = R(2,9); f = d*q; k = f < 10 ? R(1,3) : R(1,2); } while (f*10**k > 9999);
+  const D = f*10**k, Q = q*10**k, sol = patternSolution(d,q,k);
+  kind = kind || 'find';
+  if (kind === 'dividend') return {type:'pat', pts:PTS.pat, html:`<p class="qtext">Find the missing number.</p><div class="qbig"><span class="box">?</span> ÷ ${d} = ${fmt(Q)}</div>`, ans:D, sol};
+  if (kind === 'divisor')  return {type:'pat', pts:PTS.pat, html:`<p class="qtext">Find the missing number.</p><div class="qbig">${fmt(D)} ÷ <span class="box">?</span> = ${fmt(Q)}</div>`, ans:d, sol};
+  return {type:'pat', pts:PTS.pat, html:`<p class="qtext">Use the basic fact and place value.</p><div class="qbig">${fmt(D)} ÷ ${d} = <span class="box">?</span></div>`, ans:Q, sol};
+}
+function houseHTML(N, d){ return `<div class="ld"><span class="dv">${d}</span><span class="hs">${fmt(N)}</span></div>`; }
+function genLong(level){
+  let d, q, N;
+  do {
+    if (level === 1){ d = R(2,5); q = R(12,99); }
+    else if (level === 2){ d = R(3,9); q = R(101,999); }
+    else { d = R(4,9); q = Math.random()<.4 ? R(1,9)*100 + R(0,9) /* zero in tens */ : R(201,999); if (q < 101) q += 100; }
+    N = d*q;
+  } while (N > 9999 || N < 30);
+  return {type:'long', pts:PTS.long, html:`<p class="ask">Divide using long division.</p>${houseHTML(N,d)}`, ans:q, sol:longSolution(N,d)};
+}
+function genRem(level){
+  let d, q, r, N;
+  do {
+    d = level===1 ? R(2,6) : R(3,9);
+    q = level===1 ? R(11,99) : R(100,999);
+    r = R(1,d-1); N = d*q + r;
+  } while (N > 9999);
+  return {type:'rem', pts:PTS.rem, html:`<p class="ask">Divide. Write the quotient and the remainder.</p>${houseHTML(N,d)}`, ans:{q,r}, sol:longSolution(N,d)};
+}
+function genWord(level){
+  const d = R(3,9), q = level===1 ? R(11,60) : R(20,250), r = R(1,d-1), N = d*q + r;
+  const a = pick(NAMES), t = R(0,4);
+  const sol = longSolution(N,d);
+  if (t === 0) return {type:'word', pts:PTS.word, html:`<div class="story">🚐 <b>${fmt(N)}</b> students are going on a school trip. Each van holds <b>${d}</b> students. <br>How many vans are needed so that <u>every</u> student can go?</div>`, ans:q+1, sol: sol + `<br>${q} full vans + ${r} students left → they need <b>1 more van</b>: ${q} + 1 = <b>${q+1}</b> vans.`};
+  if (t === 1) return {type:'word', pts:PTS.word, html:`<div class="story">🍪 ${a} packs <b>${fmt(N)}</b> cookies into boxes. Each box holds <b>${d}</b> cookies. <br>How many boxes can ${a} <u>fill completely</u>?</div>`, ans:q, sol: sol + `<br>Full boxes = the quotient = <b>${q}</b>.`};
+  if (t === 2) return {type:'word', pts:PTS.word, html:`<div class="story">🌴 A farmer puts <b>${fmt(N)}</b> dates on plates. Each plate gets <b>${d}</b> dates. <br>How many dates are <u>left over</u>?</div>`, ans:r, sol: sol + `<br>Left over = the remainder = <b>${r}</b>.`};
+  if (t === 3) return {type:'word', pts:PTS.word, ans:{q,r}, html:`<div class="story">✏️ ${a} shares <b>${fmt(N)}</b> pencils equally among <b>${d}</b> classes. <br>How many pencils does each class get, and how many are left?</div>`, sol};
+  const N2 = d*q;
+  return {type:'word', pts:PTS.word, ans:q, html:`<div class="story">💰 ${a} and ${d-1} friends share <b>${fmt(N2)}</b> riyals equally. <br>How many riyals does each person get? <small>(${d} people)</small></div>`, sol:longSolution(N2,d)};
+}
+
+function makeQuestion(){
+  const st = STAGES[S.stage], i = S.inStage;
+  if (st.key === 'pat')  return genPattern(['find','find','dividend','find','divisor','find'][i] || 'find');
+  if (st.key === 'long') return genLong(i < 2 ? 1 : 2);
+  if (st.key === 'rem')  return i === 2 || i === 5 ? genWord(1) : genRem(i < 2 ? 1 : 2);
+  // Throne room – mixed & harder
+  const t = pick(['pat','pat','long','long','rem','rem','word','word']);
+  if (t === 'pat')  return genPattern(pick(['find','dividend','divisor']));
+  if (t === 'long') return genLong(3);
+  if (t === 'rem')  return genRem(2);
+  return genWord(2);
+}
+
+/* ================= RENDER ================= */
+function renderPath(){
+  $('path').innerHTML = STAGES.map((s,i)=>`<div class="step ${i<S.stage?'done':i===S.stage?'now':''}"><span class="si">${i<S.stage?'✅':s.icon}</span>${s.name}</div>`).join('');
+  const st = STAGES[S.stage];
+  $('progBar').style.width = st.n === Infinity ? '100%' : (S.inStage/st.n*100)+'%';
+}
+function renderTop(){
+  $('score').textContent = '⭐ ' + S.score;
+  $('streak').textContent = '🔥 ' + S.streak;
+  const rk = rankOf(S.score); $('rankChip').textContent = rk.e + ' ' + rk.name;
+  $('who').textContent = S.name + ' · ' + S.cls;
+}
+function showQuestion(){
+  if (!S.q) { S.q = makeQuestion(); save(); }
+  const q = S.q, st = STAGES[S.stage];
+  const pts = q.pts + (st.key==='mix'?THRONE_BONUS:0);
+  $('qTag').textContent = `${st.icon} ${st.name} · Q${S.answered+1}`;
+  $('qPts').textContent = '+' + pts + (S.streak>=2 ? ' 🔥' : '');
+  $('qBody').innerHTML = q.html;
+  const two = typeof q.ans === 'object';
+  $('ansArea').innerHTML = two
+    ? `<div><span class="lbl">Quotient</span><input id="a1" inputmode="numeric" autocomplete="off"></div><span class="R">R</span><div><span class="lbl">Remainder</span><input id="a2" class="sm" inputmode="numeric" autocomplete="off"></div>`
+    : `<div><span class="lbl">Answer</span><input id="a1" inputmode="numeric" autocomplete="off"></div>`;
+  $('fb').className = 'fb'; $('fb').innerHTML = '';
+  $('submitRow').style.display = ''; $('nextRow').style.display = 'none';
+  $('btnFinish').style.display = st.key==='mix' ? '' : 'none';
+  renderPath(); renderTop();
+  setTimeout(()=>$('a1') && $('a1').focus(), 60);
+  ['a1','a2'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ if(id==='a1'&&$('a2')&&!$('a2').value) $('a2').focus(); else check(); } }); });
+}
+
+function check(){
+  if (S.finished || $('submitRow').style.display==='none') return;
+  const q = S.q, two = typeof q.ans === 'object';
+  const v1 = clean($('a1').value), v2 = two ? clean($('a2').value) : '0';
+  if (v1 === '' || (two && v2 === '')) { toast(two ? 'Type the quotient AND the remainder' : 'Type your answer first'); return; }
+  const ok = two ? (Number(v1)===q.ans.q && Number(v2)===q.ans.r) : Number(v1)===q.ans;
+  const st = STAGES[S.stage];
+  S.answered++;
+  let gained = 0;
+  if (ok){
+    S.correct++; S.streak++; S.best = Math.max(S.best, S.streak);
+    gained = q.pts + (st.key==='mix'?THRONE_BONUS:0) + (S.streak>=3?STREAK_BONUS:0);
+    const before = rankOf(S.score); S.score += gained; const after = rankOf(S.score);
+    beep(true); burst('⭐');
+    $('fb').className = 'fb ok';
+    $('fb').innerHTML = `<h3>✅ Correct! +${gained}${S.streak>=3?` (🔥 streak ${S.streak})`:''}</h3>`;
+    if (after !== before) setTimeout(()=>{ burst(after.e); toast(`${after.e} New rank: ${after.name}!`); }, 400);
+  } else {
+    S.streak = 0; beep(false);
+    const right = two ? `${fmt(q.ans.q)} R ${q.ans.r}` : fmt(q.ans);
+    $('fb').className = 'fb no';
+    $('fb').innerHTML = `<h3>❌ Not this time</h3>The answer is <b>${right}</b>.<div class="sol">${q.sol}</div>`;
+  }
+  ['a1','a2'].forEach(id=>{ if($(id)) $(id).disabled = true; });
+  S.log.push({s:st.key, ok, t:Date.now()});
+  S.inStage++; S.q = null;
+  $('submitRow').style.display = 'none'; $('nextRow').style.display = '';
+  renderTop(); renderPath(); save(); send(false);
+  setTimeout(()=>$('btnNext').focus(), 50);
+}
+
+function next(){
+  const st = STAGES[S.stage];
+  if (st.n !== Infinity && S.inStage >= st.n){
+    S.stage++; S.inStage = 0; save();
+    const ns = STAGES[S.stage];
+    overlay(ns.icon, `${st.name} cleared!`, `Next: <b>${ns.name}</b> – ${ns.sub}.${ns.key==='mix'?'<br>Every question here gives +'+THRONE_BONUS+' royal bonus points!':''}`, ()=>showQuestion());
+    burst('🎉'); burst('✨');
+    return;
+  }
+  showQuestion();
+}
+
+/* ================= TIMER ================= */
+function tick(){
+  const left = Math.max(0, S.deadline - Date.now());
+  const m = Math.floor(left/60000), s = Math.floor(left%60000/1000);
+  $('timer').textContent = `⏳ ${m}:${String(s).padStart(2,'0')}`;
+  $('timer').classList.toggle('low', left < 120000);
+  if (left <= 0) finish("Time's up!");
+}
+
+/* ================= FINISH ================= */
+function finish(title){
+  if (!S || S.finished) { if (S) showEnd(title); return; }
+  S.finished = true; S.endTitle = title; clearInterval(timerId); save(); send(true); showEnd(title);
+}
+function showEnd(title){
+  clearInterval(timerId);
+  const rk = rankOf(S.score);
+  $('endEmoji').textContent = rk.e;
+  $('endTitle').textContent = title || S.endTitle || "Time's up!";
+  $('endWho').textContent = `${S.name} · Class ${S.cls} · ${rk.name}`;
+  $('eScore').textContent = S.score; $('eCorrect').textContent = `${S.correct}/${S.answered}`;
+  $('eAcc').textContent = (S.answered ? Math.round(S.correct/S.answered*100) : 0) + '%';
+  $('eBest').textContent = S.best;
+  $('eRanks').innerHTML = RANKS.map(r=>`<span class="${r===rk?'me':''}">${r.e} ${r.name} ${r.min}+</span>`).join('');
+  $('eSent').textContent = API ? '📡 Your score was sent to the teacher’s leaderboard.' : '';
+  go('sEnd');
+}
+
+/* ================= SEND TO SHEET ================= */
+let sendTimer = null;
+function send(final){
+  if (!API) return;
+  const p = { action:'save', id:S.id, comp:COMP, name:S.name, cls:S.cls, score:S.score, correct:S.correct, answered:S.answered,
+              acc: S.answered ? Math.round(S.correct/S.answered*100) : 0, stage:STAGES[Math.min(S.stage,3)].name,
+              rank:rankOf(S.score).name, best:S.best, leaves:S.leaves, finished:S.finished ? 'Yes':'Playing' };
+  const go = () => fetch(API, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(p)}).catch(()=>{});
+  clearTimeout(sendTimer);
+  if (final) go(); else sendTimer = setTimeout(go, 400);
+}
+
+/* ================= UI BITS ================= */
+function go(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); $(id).classList.add('on'); window.scrollTo(0,0); }
+let toastT; function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>el.style.display='none',2200); }
+function overlay(e,t,p,cb){ $('ovE').textContent=e; $('ovT').textContent=t; $('ovP').innerHTML=p; $('ov').classList.add('on'); $('ovBtn').onclick=()=>{ $('ov').classList.remove('on'); cb&&cb(); }; setTimeout(()=>$('ovBtn').focus(),50); }
+function burst(ch){ for(let i=0;i<10;i++){ const b=document.createElement('div'); b.className='burst'; b.textContent=ch; b.style.left=(innerWidth/2)+'px'; b.style.top=(innerHeight/2)+'px'; b.style.setProperty('--x',(Math.random()*600-300)+'px'); b.style.setProperty('--y',(Math.random()*-400-50)+'px'); document.body.appendChild(b); setTimeout(()=>b.remove(),1300); } }
+let actx; function beep(ok){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(), g=actx.createGain(); o.connect(g); g.connect(actx.destination); o.type='triangle'; const t=actx.currentTime; if(ok){o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(990,t+.1);} else {o.frequency.setValueAtTime(220,t);o.frequency.setValueAtTime(160,t+.12);} g.gain.setValueAtTime(.15,t); g.gain.exponentialRampToValueAtTime(.001,t+.3); o.start(t); o.stop(t+.3);}catch(e){} }
+
+/* ================= START ================= */
+document.querySelectorAll('.classes button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.classes button').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); cls=b.dataset.c; });
+$('btnStart').onclick = () => {
+  const name = $('inName').value.trim().replace(/\s+/g,' ');
+  if (name.length < 3) { $('startErr').textContent = 'Please write your full name.'; return; }
+  if (!cls) { $('startErr').textContent = 'Please choose your class.'; return; }
+  S = { id:(cls+'|'+name.toLowerCase()), name, cls, deadline: Date.now()+MINUTES*60000, stage:0, inStage:0,
+        score:0, correct:0, answered:0, streak:0, best:0, leaves:0, finished:false, q:null, log:[] };
+  save(); startGame(true);
+};
+$('btnCheck').onclick = check;
+$('btnNext').onclick = next;
+$('btnFinish').onclick = () => overlay('🏁','Finish now?','You can keep playing in the Throne Room to earn more points until the timer ends.<br><br>Press <b>Continue</b> to keep playing, or the red button to finish.',null) || addFinishBtn();
+function addFinishBtn(){ const b=document.createElement('button'); b.className='btn'; b.style.cssText='margin-left:10px;background:#ef4444;color:#fff;box-shadow:0 6px 0 #991b1b'; b.textContent='Finish'; b.onclick=()=>{ $('ov').classList.remove('on'); b.remove(); finish('Well done!'); }; $('ovBtn').after(b); $('ovBtn').addEventListener('click',()=>b.remove(),{once:true}); }
+
+function startGame(fresh){
+  go('sGame'); renderTop();
+  timerId = setInterval(tick, 250); tick();
+  if (fresh) { send(false); overlay('🚪','The Gate of Zeros','Divide using basic facts and patterns of 10.<br>Your 30 minutes start now – good luck!', ()=>showQuestion()); }
+  else showQuestion();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && S && !S.finished && $('sGame').classList.contains('on')) { S.leaves++; save(); send(false); } });
+
+// resume an unfinished game after refresh
+(function init(){
+  const old = load();
+  if (old && old.id){
+    S = old;
+    if (S.finished) { showEnd(S.endTitle); return; }
+    if (Date.now() >= S.deadline) { finish("Time's up!"); return; }
+    startGame(false);
+  }
+  $('inName').addEventListener('keydown', e=>{ if(e.key==='Enter') $('btnStart').click(); });
+})();
+</script>
+</body>
+</html>

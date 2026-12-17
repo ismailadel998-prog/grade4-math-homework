@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math King – Teacher Leaderboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#2b1055;--bg2:#4b1d8f;--gold:#ffc83d;--gold2:#ff9f1c;--cream:#fff8e7;--ink:#2a1a4a;--display:'Lilita One',sans-serif;--body:'Nunito',Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);color:var(--ink);background:radial-gradient(circle at 50% -10%,#7a3fd0,var(--bg2) 35%,var(--bg1)) fixed;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+h1{font-family:var(--display);font-weight:400;color:var(--gold);font-size:46px;text-align:center;text-shadow:0 4px 0 #8a4b00}
+.sub{color:#fff;text-align:center;font-weight:800;margin-bottom:14px}
+.panel{background:var(--cream);border:4px solid var(--gold);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 10px 30px #0006}
+.panel h2{font-family:var(--display);font-weight:400;color:var(--bg2);font-size:24px;margin-bottom:8px}
+label{font-weight:900;font-size:14px;display:block;margin:6px 0 3px}
+input{width:100%;font:800 15px var(--body);padding:9px 10px;border-radius:10px;border:2px solid #d9c9a3}
+.row{display:grid;grid-template-columns:2fr 1fr 120px;gap:10px}
+.btn{font-family:var(--display);font-size:17px;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:linear-gradient(180deg,var(--gold),var(--gold2));box-shadow:0 4px 0 #b86b00;color:var(--ink)}
+.btn.alt{background:#4b1d8f;color:#fff;box-shadow:0 4px 0 #2b1055}
+.link{display:flex;gap:8px;margin-top:10px;align-items:center}
+.link input{font-size:13px;background:#fff}
+ol.steps{margin:6px 0 0 20px;font-weight:700;line-height:1.7}
+code{background:#f3e8ff;border-radius:6px;padding:1px 6px}
+.tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.tabs button{font:400 20px var(--display);padding:6px 18px;border-radius:12px;border:3px solid var(--bg2);background:#fff;color:var(--bg2);cursor:pointer}
+.tabs button.sel{background:var(--bg2);color:#fff}
+.info{margin-left:auto;font-weight:800;color:#6b5a8a;font-size:14px}
+.podium{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:12px;align-items:end;margin:6px 0 14px}
+.pod{text-align:center;border-radius:18px;padding:12px 8px;color:#fff}
+.pod .e{font-size:44px}.pod b{display:block;font-family:var(--display);font-weight:400;font-size:24px}.pod small{font-weight:900;font-size:16px}
+.p1{background:linear-gradient(180deg,#ffd84d,#f59e0b);color:var(--ink);min-height:200px}
+.p2{background:linear-gradient(180deg,#d1d5db,#9ca3af);color:var(--ink);min-height:160px}
+.p3{background:linear-gradient(180deg,#f0a868,#b45309);min-height:130px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+th{background:var(--bg2);color:#fff;font-family:var(--display);font-weight:400;font-size:16px;padding:8px;text-align:left}
+td{padding:8px;border-bottom:1px solid #eee;font-weight:800}
+tr:nth-child(1) td{background:#fff7d6}
+.sc{font-family:var(--display);font-size:22px;color:var(--bg2)}
+.warn{color:#dc2626}
+.live{color:#16a34a}.done{color:#6b7280}
+.empty{text-align:center;padding:20px;font-weight:900;color:#6b5a8a}
+@media(max-width:700px){.row{grid-template-columns:1fr}.podium{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>👑 MATH KING – Teacher</h1>
+  <p class="sub">Grade 4 Division Competition · Live leaderboard</p>
+
+  <div class="panel" id="setup">
+    <h2>⚙️ Setup</h2>
+    <div class="row">
+      <div><label>Google Apps Script Web App URL (ends with /exec)</label><input id="api" placeholder="https://script.google.com/macros/s/.../exec"></div>
+      <div><label>Competition name</label><input id="comp"></div>
+      <div><label>Minutes</label><input id="mins" type="number" value="30" min="5" max="90"></div>
+    </div>
+    <div class="link"><input id="studentLink" readonly><button class="btn" id="copy">📋 Copy student link</button><button class="btn alt" id="save">💾 Save &amp; load</button></div>
+    <details style="margin-top:10px"><summary style="font-weight:900;cursor:pointer">How to make the leaderboard work (one time, 3 minutes)</summary>
+      <ol class="steps">
+        <li>Make a new Google Sheet, e.g. <b>Math King Division – Results</b>.</li>
+        <li>Extensions → Apps Script. Paste the code from <a href="apps-script.gs" target="_blank">apps-script.gs</a> and save.</li>
+        <li>Deploy → New deployment → <b>Web app</b> · Execute as <b>Me</b> · Who has access <b>Anyone</b> → Deploy → allow access.</li>
+        <li>Paste the <code>/exec</code> URL above, press <b>Save &amp; load</b>, then send the <b>student link</b> to 4A and 4B in Teams.</li>
+      </ol>
+      <p style="margin-top:6px;font-weight:700">Without the Sheet the game still works – students show their final score screen to you.</p>
+    </details>
+  </div>
+
+  <div class="panel">
+    <div class="tabs">
+      <button data-f="all" class="sel">All</button><button data-f="4A">4A</button><button data-f="4B">4B</button>
+      <button class="btn alt" id="refresh" style="font-size:15px">🔄 Refresh</button>
+      <span class="info" id="info">Auto-refresh every 10 s</span>
+    </div>
+    <div class="podium" id="podium"></div>
+    <div id="table"></div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const base = location.href.replace(/teacher\.html.*$/,'').split('?')[0];
+let filter = 'all', rows = [];
+$('api').value  = localStorage.getItem('mk_api') || '';
+$('comp').value = localStorage.getItem('mk_comp') || ('Math King ' + new Date().toISOString().slice(0,10));
+$('mins').value = localStorage.getItem('mk_min') || 30;
+
+function link(){
+  const u = new URL(base);
+  if ($('api').value.trim()) u.searchParams.set('s', $('api').value.trim());
+  u.searchParams.set('c', $('comp').value.trim());
+  if (Number($('mins').value) !== 30) u.searchParams.set('m', $('mins').value);
+  $('studentLink').value = u.toString();
+}
+['api','comp','mins'].forEach(id => $(id).addEventListener('input', link)); link();
+$('copy').onclick = () => { navigator.clipboard.writeText($('studentLink').value); $('copy').textContent = '✅ Copied'; setTimeout(()=>$('copy').textContent='📋 Copy student link',1500); };
+$('save').onclick = () => { localStorage.setItem('mk_api',$('api').value.trim()); localStorage.setItem('mk_comp',$('comp').value.trim()); localStorage.setItem('mk_min',$('mins').value); load(); };
+document.querySelectorAll('.tabs button[data-f]').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button[data-f]').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); filter = b.dataset.f; render(); });
+$('refresh').onclick = load;
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){
+  const api = $('api').value.trim();
+  if (!api) { $('table').innerHTML = '<p class="empty">Add your Apps Script URL in Setup to see the live leaderboard.</p>'; $('podium').innerHTML=''; return; }
+  try {
+    const r = await fetch(api + '?c=' + encodeURIComponent($('comp').value.trim()));
+    rows = await r.json();
+    $('info').textContent = 'Updated ' + new Date().toLocaleTimeString() + ' · auto every 10 s';
+    render();
+  } catch(e) { $('info').textContent = '⚠️ Could not load – check the URL / deployment access (Anyone).'; }
+}
+function render(){
+  const list = rows.filter(r => filter==='all' || r.cls===filter)
+                   .sort((a,b) => b.score-a.score || b.acc-a.acc || a.answered-b.answered);
+  const medal = ['🥇','🥈','🥉'];
+  const p = list.slice(0,3);
+  const card = (r,cls,e) => r ? `<div class="pod ${cls}"><div class="e">${e}</div><b>${esc(r.name)}</b><small>${r.cls} · ${r.score} pts</small></div>` : `<div class="pod ${cls}" style="opacity:.3"></div>`;
+  $('podium').innerHTML = list.length ? card(p[1],'p2','🥈') + card(p[0],'p1','👑') + card(p[2],'p3','🥉') : '';
+  if (!list.length) { $('table').innerHTML = '<p class="empty">No players yet. Share the student link!</p>'; return; }
+  $('table').innerHTML = `<table><tr><th>#</th><th>Name</th><th>Class</th><th>Points</th><th>Correct</th><th>Accuracy</th><th>Stage</th><th>Rank</th><th>Left page</th><th>Status</th></tr>` +
+    list.map((r,i)=>`<tr><td>${medal[i]||i+1}</td><td>${esc(r.name)}</td><td>${r.cls}</td><td class="sc">${r.score}</td><td>${r.correct}/${r.answered}</td><td>${r.acc}%</td><td>${esc(r.stage)}</td><td>${esc(r.rank)}</td><td class="${r.leaves>2?'warn':''}">${r.leaves}</td><td class="${r.status==='Yes'?'done':'live'}">${r.status==='Yes'?'Finished':'● Playing'}</td></tr>`).join('') + '</table>';
+}
+load(); setInterval(load, 10000);
+</script>
+</body>
+</html>
