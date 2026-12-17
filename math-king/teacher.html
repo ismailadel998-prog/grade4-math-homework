@@ -82,7 +82,7 @@ tr:nth-child(1) td{background:#fff7d6}
 const $ = id => document.getElementById(id);
 const base = location.href.replace(/teacher\.html.*$/,'').split('?')[0];
 let filter = 'all', rows = [];
-$('api').value  = localStorage.getItem('mk_api') || '';
+$('api').value  = localStorage.getItem('mk_api') || 'https://script.google.com/macros/s/AKfycbwWpwTiPSG6P2ma7pCiaCQrWfiR5k9gRh_19h_J7YndyuA2JKMdjymEcD7QjR9bloaoEA/exec';
 $('comp').value = localStorage.getItem('mk_comp') || ('Math King ' + new Date().toISOString().slice(0,10));
 $('mins').value = localStorage.getItem('mk_min') || 30;
 

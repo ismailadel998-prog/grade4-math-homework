@@ -207,7 +207,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.5px}
 <script>
 /* ================= CONFIG ================= */
 const params = new URLSearchParams(location.search);
-const API  = params.get('s') || '';                 // Google Apps Script URL (set by teacher link)
+const API  = params.get('s') || 'https://script.google.com/macros/s/AKfycbwWpwTiPSG6P2ma7pCiaCQrWfiR5k9gRh_19h_J7YndyuA2JKMdjymEcD7QjR9bloaoEA/exec';                 // Google Apps Script URL (set by teacher link)
 const COMP = params.get('c') || ('Math King ' + new Date().toISOString().slice(0,10));
 const MINUTES = Number(params.get('m')) || 30;
 const KEY = 'mathking_' + COMP;
