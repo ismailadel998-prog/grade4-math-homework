@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="ui.css?v=1"><title>Grade 5 Math · Final Revision Live</title>
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+header b{font:800 20px 'Baloo 2',sans-serif}
+.pill{background:#fff;border:2px solid var(--line);border-radius:99px;padding:5px 14px;font-size:16px;font-variant-numeric:tabular-nums}
+.pill.hot{background:var(--red);color:#fff;border-color:var(--red)}
+select{font:700 19px Nunito,sans-serif;color:var(--navy);padding:12px;border:3px solid var(--blue);border-radius:14px;background:#fff;width:100%}
+.hero{text-align:center;padding:34px 22px}.hero h1{font-size:34px;font-weight:800}
+.hero .big{font-size:60px}
+.scene{position:relative;height:104px;border-radius:20px;margin-bottom:14px;overflow:hidden;color:#fff}
+.scene.A{background:#1d3461}.scene.B{background:#2f7fc1}.scene.C{background:#4a3a78}
+.scene .ti{position:absolute;left:18px;top:8px;font:700 17px 'Baloo 2',sans-serif}
+.scene .hp{position:absolute;right:18px;top:12px;width:170px;height:16px;border-radius:9px;background:#ffffff40;overflow:hidden}.scene .hp i{display:block;height:100%;background:#ff8f6b;transition:width .6s}
+.scene .goal{position:absolute;right:16px;bottom:4px;font-size:46px}.scene .me{position:absolute;bottom:4px;font-size:42px;transition:left .8s cubic-bezier(.3,1.4,.5,1)}
+.scene .me.flip{transform:scaleX(-1)}
+.dots{display:flex;gap:7px;margin-bottom:14px}.dots i{flex:1;height:12px;border-radius:7px;background:#eadfc4}.dots .s1{background:var(--green)}.dots .s2{background:var(--orange)}.dots .s3{background:var(--red)}.dots .cur{outline:3px solid var(--navy)}
+.act{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap}
+.need{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+details{border-top:2px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:800}
+.off{background:var(--red);color:#fff;text-align:center;padding:6px;font-size:15px}
+.past{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:18px;text-align:center}.past div{background:#fff8ea;border:2px solid var(--line);border-radius:14px;padding:8px}
+</style></head><body><div class="off" id="off" hidden>No connection. Keep playing, your answers are safe and will be sent later.</div>
+<div class="wrap"><header><b>Grade 5 Math · Final Revision</b><span class="row" id="top"></span></header><main id="m"></main></div>
+<script src="config.js?v=1"></script><script src="questions.js?v=1"></script><script src="ui.js?v=1"></script>
+<script>
+const $=s=>document.querySelector(s),M=$('#m'),LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const TRY=new URLSearchParams(location.search).get('try'),tryK=TRY&&KEYS.includes(TRY)?TRY:null;
+let who=tryK?{c:'Try',n:'Teacher'}:LS.get('g5full-who',null),st={},off=0,view='',P=null,ctl=null,dirty=false,busy=false,timer=0,classes=null,bq=null;
+const now=()=>Date.now()+off,pk=k=>`g5full-${who.c}-${who.n}-${k}`;
+const score=p=>p.a.reduce((t,x)=>t+(x.s==1?10:x.s==2?5:0),0);
+/* sounds */
+let AC;const beep=(f,d,w=0,t='triangle')=>{try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+w;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}};
+const yay=()=>[523,659,784].forEach((f,i)=>beep(f,.2,i*.09)),nay=()=>beep(210,.25);
+function save(){if(!tryK)LS.set(pk(P.k),P);dirty=true}
+async function sync(extra){if(tryK||!who||busy)return;busy=true;const o={action:'sync',c:who.c,n:who.n,...extra},send=P&&dirty;if(send){o.k=P.k;o.row={a:P.a.map(x=>({s:x.s||0,w:x.w||''})),sec:P.sec,b:P.b};dirty=false}
+ try{const r=await api(o);if(!r.ok){if(r.err=='name'){who=null;LS.set('g5full-who',null);login()}else if(send)dirty=true;return r}off=r.now-Date.now();$('#off').hidden=true;await apply(r.st||{},r);return r}catch(e){if(send)dirty=true;$('#off').hidden=false}finally{busy=false}}
+async function apply(n){const ch=n.k!=st.k||(n.k&&(n.end>now())!=(st.end>now()));st=n;if(ch||!view){if(n.k){if(!P||P.k!=n.k){P=LS.get(pk(n.k),null);if(!P){let d=null;try{d=(await api({action:'sync',c:who.c,n:who.n,load:n.k})).data}catch(e){}P={k:n.k,a:Array.from({length:8},(_,i)=>({s:d?d.a[i].s:0,w:d?d.a[i].w:''})),b:d?d.b:0,sec:d?d.sec:0}}}}route()}tick()}
+function route(){if(!who)return login();if(st.k&&P&&P.k==st.k){if(st.end>now()&&P.a.some(x=>!x.s))return play();return done()}wait()}
+function hdr(){$('#top').innerHTML=who?`<span class="pill" id="sc"></span><span class="pill" id="tm" hidden></span>`:'';if(who)$('#sc').textContent=(P&&st.k?'⭐ '+score(P)+' · ':'')+who.n+' · '+who.c}
+function tick(){const t=$('#tm');if(!t)return;const L=st.k?Math.max(0,Math.ceil((st.end-now())/1000)):0;t.hidden=!st.k||tryK;t.textContent=`${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}`;t.classList.toggle('hot',L<60)}
+async function login(){view='login';$('#top').innerHTML='';M.innerHTML=`<div class="card hero"><div class="big">🎯</div><h1>Final Revision Live</h1><p>Choose your class and your name.</p><div id="lf" style="max-width:380px;margin:auto">Loading names…</div></div>`;
+ for(let i=0;i<4&&!classes;i++){try{classes=(await api({action:'roster'})).classes}catch(e){await new Promise(r=>setTimeout(r,1500+Math.random()*2000))}}if(view!='login')return;if(!classes){$('#lf').innerHTML='Could not load the names. <button class="w">Try again</button>';$('#lf button').onclick=login;return}
+ $('#lf').innerHTML=`<select id="c" aria-label="Class"><option value="">Class…</option>${Object.keys(classes).map(c=>`<option>${esc(c)}</option>`).join('')}</select><br><br><select id="n" aria-label="Name" disabled><option>Name…</option></select><br><br><button class="o" id="go" disabled style="width:100%">Enter</button>`;
+ $('#c').onchange=()=>{const l=classes[$('#c').value]||[];$('#n').innerHTML='<option value="">Name…</option>'+l.map(n=>`<option>${esc(n)}</option>`).join('');$('#n').disabled=!l.length;$('#go').disabled=true};
+ $('#n').onchange=()=>$('#go').disabled=!$('#n').value;
+ $('#go').onclick=()=>{who={c:$('#c').value,n:$('#n').value};LS.set('g5full-who',who);P=null;st={};view='';wait();view='';sync()}}
+function wait(){view='wait';hdr();const past=KEYS.map(k=>[k,LS.get(pk(k),null)]).filter(x=>x[1]);
+ M.innerHTML=`<div class="card hero"><div class="big">⏳</div><h1>Hi ${esc(who.n.split(' ')[0])}! Get your notebook ready.</h1><p>Your teacher will start the game soon. It opens by itself, so stay on this page.</p><button class="w" id="ch">This is not me</button>${past.length?`<div class="past">${past.map(([k,p])=>`<div>${THEME[k[1]].e} Session ${k[0]} · ${k[1]}<br><b>${score(p)} / 80</b></div>`).join('')}</div>`:''}</div>`;$('#ch').onclick=()=>{who=null;LS.set('g5full-who',null);login()}}
+function scene(){const T=THEME[P.k[1]],d=P.a.filter(x=>x.s).length,g=P.a.filter(x=>x.s&&x.s<3).length,S=SESSIONS[P.k[0]-1];
+ return `<div class="scene ${P.k[1]}"><span class="ti">Session ${P.k[0]}: ${S.title} · Model ${P.k[1]} · ${T.n}</span>${P.k[1]=='C'?`<div class="hp"><i style="width:${100-g*12.5}%"></i></div>`:''}<span class="me" style="left:calc(3% + ${d/8*76}%)"><span style="display:inline-block;${P.k[1]=='A'?'transform:rotate(45deg)':P.k[1]=='B'?'transform:scaleX(-1)':''}">${T.e}</span></span><span class="goal">${P.k[1]=='C'&&d==8&&g>=5?'🏆':T.g}</span></div><div class="dots">${P.a.map((x,i)=>`<i class="s${x.s||0} ${i==P.i&&view=='play'?'cur':''}"></i>`).join('')}</div>`}
+function play(){view='play';P.i=P.a.findIndex(x=>!x.s);if(P.i<0)return done();hdr();tick();const q=getQ(P.k)[P.i],A=P.a[P.i];let t=A.t||0;
+ M.innerHTML=scene()+`<div class="card"><div class="lab" style="margin:0">Question ${P.i+1} of 8 · ${SK[q.s]}</div><div id="q"></div><div id="f" aria-live="polite"></div><div class="act"><button class="o" id="ck">Check</button></div></div>`;
+ const go=()=>{const r=ctl.check(),f=$('#f'),b=$('#ck');if(!r.ready){f.innerHTML='<div class="fbk h need">Complete your answer first.</div>';return}
+  t++;A.t=t;if(!r.ok&&!A.w)A.w=r.w;
+  if(r.ok){A.s=t==1?1:2;yay();f.innerHTML=`<div class="fbk y"><b>${t==1?'Excellent! +10':'Well done, you fixed it! +5'}</b></div>`}
+  else if(t==1){nay();f.innerHTML=`<div class="fbk h"><b>Not yet. One more try!</b><br>💡 ${q.hint}</div>`;save();sync();return}
+  else{A.s=3;nay();f.innerHTML='<div class="fbk n"><b>Let’s see how to solve it:</b><br><br></div>';f.firstChild.append(solution(q))}
+  ctl.lock();save();sync();const sc=M.querySelector('.scene'),tm=el('div','',scene());sc.querySelector('.me').style.left=tm.querySelector('.me').style.left;const hp=sc.querySelector('.hp i');if(hp)hp.style.width=tm.querySelector('.hp i').style.width;M.querySelector('.dots').innerHTML=tm.querySelector('.dots').innerHTML;hdr();tick();
+  b.textContent=P.a.every(x=>x.s)?'See my result':'Next question';b.className='';b.onclick=()=>P.a.every(x=>x.s)?done():play();b.focus()};
+ if(t)$('#f').innerHTML=`<div class="fbk h">Second try. 💡 ${q.hint}</div>`;
+ ctl=render(q,$('#q'),()=>$('#ck').onclick());$('#ck').onclick=go}
+function done(){view='done';hdr();tick();const s=score(P),open=st.end>now()&&!tryK||tryK,fin=P.a.every(x=>x.s),qs=getQ(P.k);
+ M.innerHTML=scene()+`<div class="card" style="text-align:center"><div class="big" style="font-size:44px">${s>=70?'🏆':s>=50?'🌟':'💪'}</div><h1>${s} / 80</h1><p>${!fin?'Time is up!':s>=70?'Amazing work!':s>=50?'Very good! Look at the ones you missed.':'Good effort. Read the steps below, you will do better next time.'}</p>${fin&&open?'<div id="bz"></div>':''}</div><div class="card" style="margin-top:14px"><h2>My answers</h2>${qs.map((q,i)=>`<details data-i="${i}"><summary>${['⬜','✅','🟠','❌'][P.a[i].s||0]} ${i+1}. ${q.t}</summary><div class="d" style="padding:12px 4px"></div></details>`).join('')}<p class="lab">✅ first try · 🟠 second try · ❌ see the steps${fin?'':' · ⬜ not answered'}</p></div>`;
+ M.querySelectorAll('details').forEach(d=>d.ontoggle=()=>{const x=d.querySelector('.d');if(!x.firstChild)x.append(solution(qs[d.dataset.i]))});
+ if($('#bz'))bonus()}
+function bonus(){bq=bonusQ();$('#bz').innerHTML=`<div style="background:#fff8ea;border-radius:16px;padding:16px;display:inline-block"><b>Bonus round while you wait</b> · stars: <span id="bs">${P.b||0}</span><div id="bqh"></div><button class="g" id="bk" style="margin-top:12px">Check</button><div id="bf"></div></div>`;
+ const c=render(bq,$('#bqh'),()=>$('#bk').onclick());$('#bqh .row').style.justifyContent='center';$('#bk').onclick=()=>{const r=c.check();if(!r.ready)return;c.lock();if(r.ok){P.b=(P.b||0)+1;yay();save();$('#bs').textContent=P.b}else{nay();$('#bf').innerHTML=`<p>Answer: <b>${com(bq.ans[0])}</b></p>`}$('#bk').textContent='Next';$('#bk').onclick=bonus;$('#bk').focus()}}
+setInterval(()=>{tick();if(P&&view=='play')P.sec=(P.sec||0)+1;if(st.k&&!tryK&&st.end<=now()&&view=='play'){save();done();sync()}},1000);
+(function loop(){timer=setTimeout(async()=>{await sync();loop()},(view=='play'||view=='done'?11000:6000)+Math.random()*2000)})();
+if(tryK){st={k:tryK,end:1e15};P={k:tryK,a:Array.from({length:8},()=>({s:0,w:''})),b:0,sec:0};route()}else if(who){wait();view='';sync()}else login();
+</script></body></html>

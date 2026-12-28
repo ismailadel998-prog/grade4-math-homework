@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="ui.css?v=1"><title>Teacher · Grade 5 Final Revision Live</title>
+<style>
+.wrap{max-width:1280px;margin:0 auto;padding:16px}
+header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}header h1{font-size:25px;margin-right:auto}
+button{padding:9px 16px;font-size:16px;border-radius:12px}
+.tabs button{background:#fff;color:var(--navy);border:2px solid var(--line)}.tabs .on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.ses{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px;margin-bottom:14px}
+.ses .card{padding:14px}.ses h3{font-size:19px}.ses p{margin:2px 0 10px;font-size:14px;color:var(--soft)}
+.ses button{background:#fff;color:var(--navy);border:2px solid var(--line);flex:1;padding:8px 4px}.ses .row{gap:8px;flex-wrap:nowrap}
+.ses .pick{background:var(--blue);color:#fff;border-color:var(--blue)}.ses .live{background:#1f7d48;color:#fff;border-color:#1f7d48}
+.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding:14px 18px}
+.bar h2{font-size:21px}.clock{font:800 30px 'Baloo 2',sans-serif;font-variant-numeric:tabular-nums}
+.bar input{width:70px;font:700 18px Nunito;padding:7px;border:2px solid var(--line);border-radius:10px;text-align:center;color:var(--navy)}
+.st{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 12px;font-size:16px}.st b{font:800 22px 'Baloo 2',sans-serif}
+.tw{overflow-x:auto}table{border-collapse:separate;border-spacing:4px;width:100%;font-size:16px}th{font-size:14px;color:var(--soft);text-align:center;padding:4px}th:nth-child(2),td:nth-child(2){text-align:left}
+td{text-align:center;padding:5px 7px;border-radius:9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th button{width:100%;background:#fff;color:var(--navy);border:2px solid var(--line);padding:4px 8px;font-size:14px;line-height:1.3}
+.s0{background:#f3ead4}.s1{background:#2a9d5c;color:#fff}.s2{background:#f6b45f}.s3{background:#d64545;color:#fff}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#cfc5ab;margin-right:8px}.dot.on{background:var(--green)}
+.lo{background:#fadcdc}.mi{background:#fde9c8}.hi{background:#d5efdf}
+dialog{border:0;border-radius:22px;width:min(960px,94vw);padding:26px;color:var(--navy);max-height:92vh}dialog::backdrop{background:#1d3461b0}
+.err{background:#fdeaea;padding:8px 14px;border-radius:12px;margin-bottom:12px}
+</style></head><body><div class="wrap"><header><h1>Grade 5 · Final Revision Live</h1><div class="tabs" id="cls"></div><div class="tabs" id="tb"></div></header><div class="err" id="err" hidden></div><main id="m"></main></div>
+<dialog id="dg"></dialog>
+<script src="config.js?v=1"></script><script src="questions.js?v=1"></script><script src="ui.js?v=1"></script>
+<script>
+const $=s=>document.querySelector(s),L=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+let pin=L('g5full-pin')||'',cls=L('g5full-cls')||'5A',tab='live',sel=null,B=null,off=0,mins=12,seq=0;
+const now=()=>Date.now()+off,live=()=>B&&B.st&&B.st.k&&B.st.end>now()?B.st.k:null;
+const fail=t=>{$('#err').hidden=!t;$('#err').textContent=t||''};
+async function call(o){const s=++seq,c=cls;let r;try{r=await api({pin,c,...o})}catch(e){fail('No connection to the Google Sheet. Trying again…');return}
+ if(!r.ok){if(r.err=='pin'){pin='';L('g5full-pin','');login('Wrong PIN. Try again.')}else fail('The Sheet did not answer. Trying again…');return}
+ fail('');off=r.now-Date.now();if(c!=cls)return;if(o.action=='board'){if(s<seq-0&&s!=seq)return;B=r}else if(B)B.st=r.st;if(!sel)sel=(B&&B.st.k)||'1A';draw();return r}
+function login(m){$('#cls').innerHTML=$('#tb').innerHTML='';$('#m').innerHTML=`<form class="card" style="max-width:420px;margin:50px auto;text-align:center"><h2>Teacher PIN</h2><p>${m||'The PIN is in the Settings tab of your Google Sheet.'}</p><input class="ans" id="p" type="password" inputmode="numeric" aria-label="PIN"><br><br><button class="o">Open dashboard</button></form>`;$('form').onsubmit=e=>{e.preventDefault();pin=$('#p').value.trim();L('g5full-pin',pin);$('#m').textContent='Loading…';call({action:'board'})};$('#p').focus()}
+const T=(id,a,cur,f)=>{$(id).innerHTML=a.map(([k,t])=>`<button data-k="${k}" class="${k==cur?'on':''}">${esc(t)}</button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>f(b.dataset.k))};
+function draw(){if(!B||!pin)return;const act=document.activeElement;if(act&&act.id=='mn')mins=+act.value||mins;
+ T('#cls',B.classes.map(c=>[c,c]),cls,k=>{cls=k;L('g5full-cls',k);B=null;sel=null;$('#m').textContent='Loading…';call({action:'board'})});T('#tb',[['live','Live'],['prog','All sessions'],['skill','Weak skills']],tab,k=>{tab=k;draw()});
+ if(tab=='live')drawLive();else if(tab=='prog')drawProg();else drawSkill()}
+const by=n=>k=>B.rows.find(r=>r.n==n&&r.k==k);
+function drawLive(){const lv=live(),S=SESSIONS[sel[0]-1],rows=B.rows.filter(r=>r.k==sel),on=B.names.filter(n=>B.on[n]&&now()-B.on[n]<45000).length,qs=getQ(sel);
+ const list=B.names.map(n=>({n,r:rows.find(r=>r.n==n),on:B.on[n]&&now()-B.on[n]<45000})).sort((a,b)=>(b.r?b.r.sc:-1)-(a.r?a.r.sc:-1)||(a.r&&b.r?a.r.min-b.r.min:0)||(b.on?1:0)-(a.on?1:0)||a.n.localeCompare(b.n));
+ const pct=qs.map((_,i)=>{const a=rows.map(r=>r.a[i]&&r.a[i].s||0).filter(Boolean);return a.length?Math.round(a.filter(s=>s==1).length/a.length*100):null});
+ const foc=document.activeElement&&document.activeElement.id=='mn';
+ $('#m').innerHTML=`<div class="ses">${SESSIONS.map(s=>`<div class="card"><h3>Session ${s.n}: ${s.title}</h3><p>${s.sub}</p><div class="row">${['A','B','C'].map(m=>{const k=s.n+m;return`<button data-k="${k}" class="${k==lv?'live':k==sel?'pick':''}">${THEME[m].e} ${m}</button>`}).join('')}</div></div>`).join('')}</div>
+ <div class="card bar"><h2>Session ${sel[0]} · Model ${sel[1]} · ${THEME[sel[1]].n}</h2>${lv==sel?`<span class="clock" id="ck"></span><button class="o" id="ad">+2 min</button><button class="r" id="sp">Stop game</button>`:`<label>Minutes <input id="mn" type="number" min="1" max="60" value="${mins}"></label><button class="g" id="op">${lv?`Stop ${lv} and start this`:'Start for '+esc(cls)}</button>`}<button class="w" id="co">Correct together</button><a href="index.html?try=${sel}" target="_blank" rel="noopener">Try it yourself</a></div>
+ <div class="st"><span><b>${on}</b> online</span><span><b>${rows.length}</b> playing</span><span><b>${rows.filter(r=>r.fin).length}</b> finished</span><span><b>${rows.length?Math.round(rows.reduce((t,r)=>t+r.sc,0)/rows.length):0}</b> / 80 average</span><span style="margin-left:auto" class="lab">🟩 first try · 🟧 second try · 🟥 wrong. Click a question to see it and its solution.</span></div>
+ <div class="tw"><table><tr><th>#</th><th>Student</th>${qs.map((q,i)=>`<th><button data-q="${i}" class="${pct[i]==null?'':pct[i]<50?'lo':pct[i]<75?'mi':'hi'}">Q${i+1}<br>${pct[i]==null?'–':pct[i]+'%'}</button></th>`).join('')}<th>Score</th><th>Min</th><th>Bonus</th></tr>${list.map((x,i)=>`<tr><td>${x.r?i+1:''}</td><td><span class="dot ${x.on?'on':''}"></span>${esc(x.n)}</td>${qs.map((_,j)=>{const a=x.r&&x.r.a[j]||{};return`<td class="s${+a.s||0}" title="${a.w?'Wrote: '+esc(a.w):''}">${['','✓','✓2','✗'][+a.s||0]}</td>`}).join('')}<td><b>${x.r?x.r.sc:''}</b></td><td>${x.r?x.r.min:''}</td><td>${x.r&&x.r.bon?'⭐'+x.r.bon:''}</td></tr>`).join('')}</table></div>`;
+ document.querySelectorAll('.ses button').forEach(b=>b.onclick=()=>{sel=b.dataset.k;draw()});document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>show(+b.dataset.q));
+ $('#co').onclick=()=>show(0);if($('#op')){$('#mn').onchange=()=>mins=+$('#mn').value||12;if(foc){$('#mn').focus()}$('#op').onclick=()=>{mins=+$('#mn').value||12;$('#op').disabled=true;call({action:'open',k:sel,mins})}}
+ if($('#sp')){$('#sp').onclick=()=>{$('#sp').disabled=true;call({action:'stop'})};$('#ad').onclick=()=>call({action:'add',mins:2})}clock()}
+function clock(){const c=$('#ck');if(!c)return;const s=Math.max(0,Math.ceil((B.st.end-now())/1000));c.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(!s&&tab=='live')drawLive()}
+function show(i){const q=getQ(sel)[i],d=$('#dg'),rs=B.rows.filter(r=>r.k==sel&&r.a[i]&&r.a[i].w),w=[...new Set(rs.map(r=>r.a[i].w))].slice(0,6);
+ d.innerHTML=`<div class="row" style="justify-content:space-between"><b>Session ${sel[0]} · Model ${sel[1]} · Question ${i+1} of 8</b><button class="w" id="x">Close</button></div><div id="qq" style="margin:14px 0"></div><div id="ss"></div>${w.length?`<p class="lab">Wrong answers in class: ${w.map(esc).join(' · ')}</p>`:''}<div class="row"><button class="w" id="pv" ${i?'':'disabled'}>Back</button><button class="o" id="sh">Show solution</button><button id="nx" ${i<7?'':'disabled'}>Next question</button></div>`;
+ const c=render(q,$('#qq'));$('#x').onclick=()=>d.close();$('#pv').onclick=()=>show(i-1);$('#nx').onclick=()=>show(i+1);$('#sh').onclick=()=>{$('#ss').innerHTML='';$('#ss').className='fbk y';$('#ss').style.marginBottom='16px';$('#ss').append(solution(q));if(q.k=='mc')c.lock()};if(!d.open)d.showModal();d.scrollTop=0}
+const pc=v=>v==null?'':v<50?'lo':v<75?'mi':'hi';
+function drawProg(){const l=B.names.map(n=>{const v=KEYS.map(k=>{const r=by(n)(k);return r?Math.round(r.sc/80*100):null}),d=v.filter(x=>x!=null);return{n,v,av:d.length?Math.round(d.reduce((a,b)=>a+b)/d.length):null,t:B.rows.filter(r=>r.n==n).reduce((a,r)=>a+r.sc,0)}}).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n));
+ $('#m').innerHTML=`<div class="card"><h2>Student progress, all models (${esc(cls)})</h2><div class="tw"><table><tr><th>#</th><th>Student</th>${KEYS.map(k=>`<th>S${k[0]} ${k[1]}</th>`).join('')}<th>Average</th><th>Points</th></tr>${l.map((x,i)=>`<tr><td>${x.t?i+1:''}</td><td>${esc(x.n)}</td>${x.v.map(v=>`<td class="${pc(v)||'s0'}">${v==null?'':v+'%'}</td>`).join('')}<td class="${pc(x.av)}"><b>${x.av==null?'':x.av+'%'}</b></td><td><b>${x.t||''}</b></td></tr>`).join('')}</table></div></div>`}
+function drawSkill(){const ks=Object.keys(SK),calc=rs=>ks.map(s=>{let n=0,g=0;rs.forEach(r=>getQ(r.k).forEach((q,i)=>{const a=r.a[i];if(q.s==s&&a&&+a.s){n++;g+=a.s==1?1:a.s==2?.5:0}}));return n?Math.round(g/n*100):null}),all=calc(B.rows),l=B.names.map(n=>({n,v:calc(B.rows.filter(r=>r.n==n))})).filter(x=>x.v.some(v=>v!=null)).sort((a,b)=>a.n.localeCompare(b.n));
+ $('#m').innerHTML=`<div class="card"><h2>Who needs help, and in what? (${esc(cls)})</h2><p class="lab">First try = full mark, second try = half. Red is under 50%.</p>${l.length?`<div class="tw"><table><tr><th></th><th>Student</th>${ks.map(k=>`<th>${SK[k]}</th>`).join('')}</tr><tr><td></td><td><b>Whole class</b></td>${all.map(v=>`<td class="${pc(v)||'s0'}"><b>${v==null?'':v+'%'}</b></td>`).join('')}</tr>${l.map(x=>`<tr><td></td><td>${esc(x.n)}</td>${x.v.map(v=>`<td class="${pc(v)||'s0'}">${v==null?'':v+'%'}</td>`).join('')}</tr>`).join('')}</table></div>`:'<p>No answers yet. This fills in after the first game.</p>'}</div>`}
+setInterval(()=>{if(B&&tab=='live')clock()},1000);setInterval(()=>{if(pin&&B)call({action:'board'})},6000);
+if(pin){$('#m').textContent='Loading…';call({action:'board'})}else login();
+setInterval(()=>{if(pin&&!B)call({action:'board'})},8000);
+</script></body></html>
