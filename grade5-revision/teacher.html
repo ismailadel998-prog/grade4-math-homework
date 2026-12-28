@@ -23,7 +23,7 @@ dialog{border:0;border-radius:22px;width:min(960px,94vw);padding:26px;color:var(
 .err{background:#fdeaea;padding:8px 14px;border-radius:12px;margin-bottom:12px}
 </style></head><body><div class="wrap"><header><h1>Grade 5 Final Revision Live</h1><div class="tabs" id="cls"></div><div class="tabs" id="tb"></div></header><div class="err" id="err" hidden></div><main id="m"></main></div>
 <dialog id="dg"></dialog>
-<script src="config.js?v=1"></script><script src="questions.js?v=1"></script><script src="ui.js?v=1"></script>
+<script src="config.js?v=2"></script><script src="questions.js?v=1"></script><script src="ui.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s),L=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 let pin=L('g5-pin')||'',cls=L('g5-cls')||'5A',tab='live',sel=null,B=null,off=0,mins=12,seq=0;
@@ -35,7 +35,8 @@ async function call(o){const s=++seq,c=cls;let r;try{r=await api({pin,c,...o})}c
 function login(m){$('#cls').innerHTML=$('#tb').innerHTML='';$('#m').innerHTML=`<form class="card" style="max-width:420px;margin:50px auto;text-align:center"><h2>Teacher PIN</h2><p>${m||'The PIN is in the Settings tab of your Google Sheet.'}</p><input class="ans" id="p" type="password" inputmode="numeric" aria-label="PIN"><br><br><button class="o">Open dashboard</button></form>`;$('form').onsubmit=e=>{e.preventDefault();pin=$('#p').value.trim();L('g5-pin',pin);$('#m').textContent='Loading…';call({action:'board'})};$('#p').focus()}
 const T=(id,a,cur,f)=>{$(id).innerHTML=a.map(([k,t])=>`<button data-k="${k}" class="${k==cur?'on':''}">${esc(t)}</button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>f(b.dataset.k))};
 function draw(){if(!B||!pin)return;const act=document.activeElement;if(act&&act.id=='mn')mins=+act.value||mins;
- const g5=['5A','5B'].filter(c=>B.classes.includes(c));if(!g5.length){$('#cls').innerHTML='';$('#tb').innerHTML='';$('#m').innerHTML='<div class="card"><h2>No Grade 5 classes yet</h2><p>Add the 5A and 5B student names to the <b>Students</b> tab of the Google Sheet (column A = class, column B = name), then reload this page.</p></div>';return}if(!g5.includes(cls)){cls=g5[0];L('g5-cls',cls);B=null;sel=null;$('#m').textContent='Loading…';call({action:'board'});return}
+ const g5=['5A','5B'];if(!g5.includes(cls)){cls='5A';L('g5-cls',cls);B=null;sel=null;$('#m').textContent='Loading…';call({action:'board'});return}
+ B.classes=[...new Set([...(B.classes||[]),...g5])];B.names=mergeNames(cls,B.names);
  T('#cls',g5.map(c=>[c,c]),cls,k=>{cls=k;L('g5-cls',k);B=null;sel=null;$('#m').textContent='Loading…';call({action:'board'})});T('#tb',[['live','Live'],['prog','All sessions'],['skill','Weak skills']],tab,k=>{tab=k;draw()});
  if(tab=='live')drawLive();else if(tab=='prog')drawProg();else drawSkill()}
 const by=n=>k=>B.rows.find(r=>r.n==n&&r.k==k);

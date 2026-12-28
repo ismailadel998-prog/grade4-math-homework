@@ -22,7 +22,7 @@ details{border-top:2px solid var(--line);padding:10px 0}summary{cursor:pointer;f
 .past{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:18px;text-align:center}.past div{background:#fff8ea;border:2px solid var(--line);border-radius:14px;padding:8px}
 </style></head><body><div class="off" id="off" hidden>No connection. Keep playing, your answers are safe and will be sent later.</div>
 <div class="wrap"><header><b>Grade 5 Math · Final Revision</b><span class="row" id="top"></span></header><main id="m"></main></div>
-<script src="config.js?v=1"></script><script src="questions.js?v=1"></script><script src="ui.js?v=1"></script>
+<script src="config.js?v=2"></script><script src="questions.js?v=1"></script><script src="ui.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s),M=$('#m'),LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const TRY=new URLSearchParams(location.search).get('try'),tryK=TRY&&KEYS.includes(TRY)?TRY:null;
@@ -40,8 +40,8 @@ function route(){if(!who)return login();if(st.k&&P&&P.k==st.k){if(st.end>now()&&
 function hdr(){$('#top').innerHTML=who?`<span class="pill" id="sc"></span><span class="pill" id="tm" hidden></span>`:'';if(who)$('#sc').textContent=(P&&st.k?'⭐ '+score(P)+' · ':'')+who.n+' · '+who.c}
 function tick(){const t=$('#tm');if(!t)return;const L=st.k?Math.max(0,Math.ceil((st.end-now())/1000)):0;t.hidden=!st.k||tryK;t.textContent=`${Math.floor(L/60)}:${String(L%60).padStart(2,'0')}`;t.classList.toggle('hot',L<60)}
 async function login(){view='login';$('#top').innerHTML='';M.innerHTML=`<div class="card hero"><div class="big">🎯</div><h1>Final Revision Live</h1><p>Choose your class and your name.</p><div id="lf" style="max-width:380px;margin:auto">Loading names…</div></div>`;
- for(let i=0;i<4&&!classes;i++){try{classes=(await api({action:'roster'})).classes}catch(e){await new Promise(r=>setTimeout(r,1500+Math.random()*2000))}}if(view!='login')return;if(!classes){$('#lf').innerHTML='Could not load the names. <button class="w">Try again</button>';$('#lf button').onclick=login;return}
- const g5=['5A','5B'].filter(c=>classes[c]&&classes[c].length);if(!g5.length){$('#lf').innerHTML='<p>Grade 5 classes (5A and 5B) are not on the list yet.<br>Ask your teacher to add the names, then try again.</p><button class="w">Try again</button>';$('#lf button').onclick=()=>{classes=null;login()};return}
+ for(let i=0;i<4&&!classes;i++){try{classes=(await api({action:'roster'})).classes}catch(e){await new Promise(r=>setTimeout(r,1500+Math.random()*2000))}}if(view!='login')return;
+ classes=mergeRoster(classes);const g5=['5A','5B'];
  $('#lf').innerHTML=`<select id="c" aria-label="Class"><option value="">Class…</option>${g5.map(c=>`<option>${esc(c)}</option>`).join('')}</select><br><br><select id="n" aria-label="Name" disabled><option>Name…</option></select><br><br><button class="o" id="go" disabled style="width:100%">Enter</button>`;
  $('#c').onchange=()=>{const l=classes[$('#c').value]||[];$('#n').innerHTML='<option value="">Name…</option>'+l.map(n=>`<option>${esc(n)}</option>`).join('');$('#n').disabled=!l.length;$('#go').disabled=true};
  $('#n').onchange=()=>$('#go').disabled=!$('#n').value;
