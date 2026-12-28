@@ -26,7 +26,7 @@ details{border-top:2px solid var(--line);padding:10px 0}summary{cursor:pointer;f
 <script>
 const $=s=>document.querySelector(s),M=$('#m'),LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const TRY=new URLSearchParams(location.search).get('try'),tryK=TRY&&KEYS.includes(TRY)?TRY:null;
-let who=tryK?{c:'Try',n:'Teacher'}:LS.get('g5-who',null);if(who&&!tryK&&!['5A','5B'].includes(who.c))who=null,st={},off=0,view='',P=null,ctl=null,dirty=false,busy=false,timer=0,classes=null,bq=null;
+let who=tryK?{c:'Try',n:'Teacher'}:LS.get('g5-who',null);if(who&&!tryK&&!['5A','5B'].includes(who.c))who=null,st={},off=0,view='',P=null,ctl=null,dirty=false,busy=false,timer=0,classes=null,bq=null,pending=false;
 const now=()=>Date.now()+off,pk=k=>`g5-${who.c}-${who.n}-${k}`;
 const score=p=>p.a.reduce((t,x)=>t+(x.s==1?10:x.s==2?5:0),0);
 /* sounds */
@@ -34,7 +34,7 @@ let AC;const beep=(f,d,w=0,t='triangle')=>{try{AC=AC||new AudioContext();const o
 const yay=()=>[523,659,784].forEach((f,i)=>beep(f,.2,i*.09)),nay=()=>beep(210,.25);
 function save(){if(!tryK)LS.set(pk(P.k),P);dirty=true}
 async function sync(extra){if(tryK||!who||busy)return;busy=true;const o={action:'sync',c:who.c,n:who.n,...extra},send=P&&dirty;if(send){o.k=P.k;o.row={a:P.a.map(x=>({s:x.s||0,w:x.w||''})),sec:P.sec,b:P.b};dirty=false}
- try{const r=await api(o);if(!r.ok){if(r.err=='name'){who=null;LS.set('g5-who',null);login()}else if(send)dirty=true;return r}off=r.now-Date.now();$('#off').hidden=true;await apply(r.st||{},r);return r}catch(e){if(send)dirty=true;$('#off').hidden=false}finally{busy=false}}
+ try{const r=await api(o);if(!r.ok){if(r.err=='name'){if(send)dirty=true;$('#off').hidden=true;if(!pending){pending=true;if(view!='play'&&view!='done')wait()}}else if(send)dirty=true;return r}off=r.now-Date.now();$('#off').hidden=true;const was=pending;pending=false;await apply(r.st||{},r);if(was&&view=='wait')wait();return r}catch(e){if(send)dirty=true;$('#off').hidden=false}finally{busy=false}}
 async function apply(n){if(n.k&&!KEYS.includes(n.k))n={};const ch=n.k!=st.k||(n.k&&(n.end>now())!=(st.end>now()));st=n;if(ch||!view){if(n.k){if(!P||P.k!=n.k){P=LS.get(pk(n.k),null);if(!P){let d=null;try{d=(await api({action:'sync',c:who.c,n:who.n,load:n.k})).data}catch(e){}P={k:n.k,a:Array.from({length:8},(_,i)=>({s:d?d.a[i].s:0,w:d?d.a[i].w:''})),b:d?d.b:0,sec:d?d.sec:0}}}}route()}tick()}
 function route(){if(!who)return login();if(st.k&&P&&P.k==st.k){if(st.end>now()&&P.a.some(x=>!x.s))return play();return done()}wait()}
 function hdr(){$('#top').innerHTML=who?`<span class="pill" id="sc"></span><span class="pill" id="tm" hidden></span>`:'';if(who)$('#sc').textContent=(P&&st.k?'⭐ '+score(P)+' · ':'')+who.n+' · '+who.c}
@@ -45,9 +45,9 @@ async function login(){view='login';$('#top').innerHTML='';M.innerHTML=`<div cla
  $('#lf').innerHTML=`<select id="c" aria-label="Class"><option value="">Class…</option>${g5.map(c=>`<option>${esc(c)}</option>`).join('')}</select><br><br><select id="n" aria-label="Name" disabled><option>Name…</option></select><br><br><button class="o" id="go" disabled style="width:100%">Enter</button>`;
  $('#c').onchange=()=>{const l=classes[$('#c').value]||[];$('#n').innerHTML='<option value="">Name…</option>'+l.map(n=>`<option>${esc(n)}</option>`).join('');$('#n').disabled=!l.length;$('#go').disabled=true};
  $('#n').onchange=()=>$('#go').disabled=!$('#n').value;
- $('#go').onclick=()=>{who={c:$('#c').value,n:$('#n').value};LS.set('g5-who',who);P=null;st={};view='';wait();view='';sync()}}
+ $('#go').onclick=()=>{who={c:$('#c').value,n:$('#n').value};LS.set('g5-who',who);P=null;st={};pending=false;view='';wait();view='';sync()}}
 function wait(){view='wait';hdr();const past=KEYS.map(k=>[k,LS.get(pk(k),null)]).filter(x=>x[1]);
- M.innerHTML=`<div class="card hero"><div class="big">⏳</div><h1>Hi ${esc(who.n.split(' ')[0])}! Get your notebook ready.</h1><p>Your teacher will start the game soon. It opens by itself, so stay on this page.</p><button class="w" id="ch">This is not me</button>${past.length?`<div class="past">${past.map(([k,p])=>`<div>${THEME[k].e} Session ${k[0]} · ${k[1]}<br><b>${score(p)} / 80</b></div>`).join('')}</div>`:''}</div>`;$('#ch').onclick=()=>{who=null;LS.set('g5-who',null);login()}}
+ M.innerHTML=`<div class="card hero"><div class="big">⏳</div><h1>Hi ${esc(who.n.split(' ')[0])}! Get your notebook ready.</h1><p>${pending?'You’re on the list! Waiting for your teacher to start the game…':'Your teacher will start the game soon. It opens by itself, so stay on this page.'}</p><button class="w" id="ch">This is not me</button>${past.length?`<div class="past">${past.map(([k,p])=>`<div>${THEME[k].e} Session ${k[0]} · ${k[1]}<br><b>${score(p)} / 80</b></div>`).join('')}</div>`:''}</div>`;$('#ch').onclick=()=>{who=null;pending=false;LS.set('g5-who',null);login()}}
 function scene(){const T=THEME[P.k],d=P.a.filter(x=>x.s).length,g=P.a.filter(x=>x.s&&x.s<3).length,S=SESSIONS[P.k[0]-1];
  return `<div class="scene ${P.k[1]}"><span class="ti">Session ${P.k[0]}: ${S.title} · Model ${P.k[1]} · ${T.n}</span>${P.k[1]=='C'?`<div class="hp"><i style="width:${100-g*12.5}%"></i></div>`:''}<span class="me" style="left:calc(3% + ${d/8*76}%)"><span style="display:inline-block;${T.rot?'transform:rotate(45deg)':T.flip?'transform:scaleX(-1)':''}">${T.e}</span></span><span class="goal">${P.k[1]=='C'&&d==8&&g>=5?'🏆':T.g}</span></div><div class="dots">${P.a.map((x,i)=>`<i class="s${x.s||0} ${i==P.i&&view=='play'?'cur':''}"></i>`).join('')}</div>`}
 function play(){view='play';P.i=P.a.findIndex(x=>!x.s);if(P.i<0)return done();hdr();tick();const q=getQ(P.k)[P.i],A=P.a[P.i];let t=A.t||0;
